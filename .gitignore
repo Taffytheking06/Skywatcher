@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Python / ML
+venv/
+.venv/
+__pycache__/
+*.ipynb_checkpoints/
+
+# Large raw datasets
+ml/data/raw/
+
+# OS files
+Thumbs.db
+.DS_Store
