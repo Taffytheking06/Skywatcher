@@ -1,5 +1,5 @@
 const express = require('express');
-
+const pool = require('./config/db');
 const app = express();
 
 // Don't tell attackers which framework we use
@@ -16,6 +16,21 @@ app.get('/api/health', (req, res) => {
     time: new Date().toISOString(),
   });
 });
+
+// Database check: reads the sample locations
+app.get('/api/db-check', async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT city_or_village, state FROM Locations ORDER BY location_id'
+    );
+    res.json({ status: 'ok', count: result.rowCount, locations: result.rows });
+  } catch (err) {
+    console.error('DB error:', err.message); // details stay in the terminal
+    res.status(500).json({ status: 'error', error: 'Database connection failed' });
+  }
+});
+
+
 
 // Any other URL: return a clean JSON 404
 app.use((req, res) => {
