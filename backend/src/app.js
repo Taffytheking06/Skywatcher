@@ -1,6 +1,7 @@
 const express = require('express');
 const pool = require('./config/db');
 const locationRoutes = require('./routes/locationRoutes');
+const weatherRoutes = require('./routes/weatherRoutes');
 const app = express();
 
 // Don't tell attackers which framework we use
@@ -32,6 +33,7 @@ app.get('/api/db-check', async (req, res) => {
 });
 
 app.use('/api/locations', locationRoutes);
+app.use('/api/weather', weatherRoutes);
 
 // Any other URL: return a clean JSON 404
 app.use((req, res) => {
