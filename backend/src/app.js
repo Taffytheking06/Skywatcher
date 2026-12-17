@@ -5,7 +5,7 @@ const weatherRoutes = require('./routes/weatherRoutes');
 const floodRoutes = require('./routes/floodRoutes');
 const airQualityRoutes = require('./routes/airQualityRoutes');
 const earthquakeRoutes = require('./routes/earthquakeRoutes');
-
+const path = require('path');
 const app = express();
 
 // Don't tell attackers which framework we use
@@ -13,6 +13,9 @@ app.disable('x-powered-by');
 
 // Let the server read JSON sent in requests
 app.use(express.json());
+
+// Serve the frontend files
+app.use(express.static(path.join(__dirname, '../../frontend')));
 
 // Health check route: proves the server is alive
 app.get('/api/health', (req, res) => {
