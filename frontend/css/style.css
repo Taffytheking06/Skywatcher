@@ -80,3 +80,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .cell strong { display: block; }
 .card ul { margin: 0; padding-left: 18px; }
 .card a { color: var(--accent); }
+.toggles { display: flex; gap: 20px; flex-wrap: wrap; margin: 8px 0 4px; }
+.toggles label { cursor: pointer; }
+.toggles input { margin-right: 6px; }
+#map { height: 380px; border-radius: 10px; z-index: 0; }

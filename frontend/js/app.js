@@ -5,8 +5,11 @@ const resultsEl = document.getElementById('results');
 const selectedEl = document.getElementById('selected');
 const selectedName = document.getElementById('selected-name');
 const selectedCoords = document.getElementById('selected-coords');
+const fahrenheitBox = document.getElementById('toggle-fahrenheit');
+const quakesBox = document.getElementById('toggle-quakes');
 
 const NA = 'Not available';
+let lastWeather = null; // kept so the °C/°F toggle can redraw without a new request
 
 // ---------- small helpers (all text goes in with textContent, never innerHTML) ----------
 function add(parent, tag, text, cls) {
@@ -18,6 +21,14 @@ function add(parent, tag, text, cls) {
 }
 const num = (v, unit, digits = 1) =>
   typeof v === 'number' ? `${Number.isInteger(v) ? v : v.toFixed(digits)}${unit}` : NA;
+
+// Temperature in the unit chosen by the toggle (data always arrives in °C)
+function temp(c, digits = 1) {
+  if (typeof c !== 'number') return NA;
+  return fahrenheitBox.checked
+    ? `${(c * 9 / 5 + 32).toFixed(digits)} °F`
+    : `${c.toFixed(digits)} °C`;
+}
 
 function setStatus(message) {
   statusEl.textContent = message;
@@ -38,7 +49,7 @@ function unavailable(id, reason) {
 function renderWeather(data) {
   const el = body('body-weather');
   const c = data.current;
-  add(el, 'p', num(c.temperature_c, ' °C'), 'big');
+  add(el, 'p', temp(c.temperature_c), 'big');
   add(el, 'p', `Humidity: ${num(c.humidity_percent, '%', 0)}`);
   add(el, 'p', `Wind: ${num(c.wind_kmh, ' km/h')}`);
   add(el, 'p', `Rain now: ${num(c.precipitation_mm, ' mm')}`);
@@ -53,7 +64,7 @@ function renderDaily(data) {
       weekday: 'short', day: 'numeric', month: 'short',
     });
     add(cell, 'strong', label);
-    add(cell, 'span', `${num(d.temp_max_c, '°', 0)} / ${num(d.temp_min_c, '°', 0)}`);
+    add(cell, 'span', `${temp(d.temp_max_c, 0)} / ${temp(d.temp_min_c, 0)}`);
     add(cell, 'div', `${num(d.precipitation_mm, ' mm')} rain`);
   });
 }
@@ -110,8 +121,10 @@ async function loadPlace(place) {
   const myRequest = ++requestId; // lets us ignore answers for a place the user already left
   const lat = place.latitude;
   const lon = place.longitude;
+  lastWeather = null;
 
   ['body-weather', 'body-flood', 'body-air', 'body-daily', 'body-quakes'].forEach(loading);
+  showPlaceOnMap(place);
 
   const [weather, flood, air, quakes] = await Promise.allSettled([
     fetchWeather(lat, lon),
@@ -122,15 +135,23 @@ async function loadPlace(place) {
   if (myRequest !== requestId) return;
 
   if (weather.status === 'fulfilled') {
-    renderWeather(weather.value);
-    renderDaily(weather.value);
+    lastWeather = weather.value;
+    renderWeather(lastWeather);
+    renderDaily(lastWeather);
   } else {
     unavailable('body-weather', weather.reason.message);
     unavailable('body-daily', weather.reason.message);
   }
   flood.status === 'fulfilled' ? renderFlood(flood.value) : unavailable('body-flood', flood.reason.message);
   air.status === 'fulfilled' ? renderAir(air.value) : unavailable('body-air', air.reason.message);
-  quakes.status === 'fulfilled' ? renderQuakes(quakes.value) : unavailable('body-quakes', quakes.reason.message);
+
+  if (quakes.status === 'fulfilled') {
+    renderQuakes(quakes.value);
+    showQuakesOnMap(quakes.value.events);
+    setQuakeLayerVisible(quakesBox.checked);
+  } else {
+    unavailable('body-quakes', quakes.reason.message);
+  }
 }
 
 function selectPlace(place) {
@@ -139,6 +160,15 @@ function selectPlace(place) {
   selectedEl.hidden = false;
   loadPlace(place);
 }
+
+// ---------- toggles ----------
+fahrenheitBox.addEventListener('change', () => {
+  if (lastWeather) {
+    renderWeather(lastWeather);
+    renderDaily(lastWeather);
+  }
+});
+quakesBox.addEventListener('change', () => setQuakeLayerVisible(quakesBox.checked));
 
 // ---------- search ----------
 form.addEventListener('submit', async (event) => {

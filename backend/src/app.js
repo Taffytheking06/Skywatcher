@@ -16,6 +16,8 @@ app.use(express.json());
 
 // Serve the frontend files
 app.use(express.static(path.join(__dirname, '../../frontend')));
+// Serve the Leaflet map library from our own project
+app.use('/vendor/leaflet', express.static(path.join(__dirname, '../node_modules/leaflet/dist')));
 
 // Health check route: proves the server is alive
 app.get('/api/health', (req, res) => {
