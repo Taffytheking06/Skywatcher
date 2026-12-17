@@ -1,35 +1,60 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SkyWatcher</title>
-  <link rel="stylesheet" href="css/style.css">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SkyWatcher</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body>
-  <header class="topbar">
-    <h1>SkyWatcher</h1>
-    <p>Weather, flood, air quality and earthquake information for India</p>
-  </header>
+    <header class="topbar">
+        <h1>SkyWatcher</h1>
+        <p>Weather, flood, air quality and earthquake information for India</p>
+    </header>
 
-  <main>
-    <form id="search-form" class="search" autocomplete="off">
-      <label for="q" class="sr-only">Search for a place</label>
-      <input id="q" name="q" type="search" placeholder="Search a city, e.g. Ludhiana"
-             minlength="2" maxlength="100" required>
-      <button type="submit">Search</button>
-    </form>
+    <main>
+        <form id="search-form" class="search" autocomplete="off">
+            <label for="q" class="sr-only">Search for a place</label>
+            <input id="q" name="q" type="search" placeholder="Search a city, e.g. Ludhiana" minlength="2"
+                maxlength="100" required>
+            <button type="submit">Search</button>
+        </form>
 
-    <p id="status" class="status" role="status">Search for a place to begin.</p>
-    <ul id="results" class="results"></ul>
+        <p id="status" class="status" role="status">Search for a place to begin.</p>
+        <ul id="results" class="results"></ul>
 
-    <section id="selected" class="card" hidden>
-      <h2 id="selected-name"></h2>
-      <p id="selected-coords"></p>
-    </section>
-  </main>
+        <section id="selected" hidden>
+            <h2 id="selected-name"></h2>
+            <p id="selected-coords" class="status"></p>
+            <div class="grid">
+                <article class="card">
+                    <h3>Now</h3>
+                    <div id="body-weather"></div>
+                </article>
+                <article class="card">
+                    <h3>River outlook</h3>
+                    <div id="body-flood"></div>
+                </article>
+                <article class="card">
+                    <h3>Air quality</h3>
+                    <div id="body-air"></div>
+                </article>
+                <article class="card wide">
+                    <h3>7-day forecast</h3>
+                    <div id="body-daily" class="row"></div>
+                </article>
+                <article class="card wide">
+                    <h3>Nearby earthquakes</h3>
+                    <div id="body-quakes"></div>
+                </article>
+            </div>
+        </section>
+    </main>
 
-  <script src="js/api.js"></script>
-  <script src="js/app.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
 </body>
+
 </html>

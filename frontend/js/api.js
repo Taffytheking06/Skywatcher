@@ -5,15 +5,22 @@ async function apiGet(path, params) {
     url.searchParams.set(key, value);
   });
 
-  const response = await fetch(url);
-  const data = await response.json().catch(() => null);
+  let response;
+  try {
+    response = await fetch(url);
+  } catch (e) {
+    throw new Error('Cannot reach the SkyWatcher server');
+  }
 
+  const data = await response.json().catch(() => null);
   if (!response.ok) {
     throw new Error((data && data.error) || 'Request failed');
   }
   return data;
 }
 
-function searchLocations(q) {
-  return apiGet('/api/locations/search', { q });
-}
+const searchLocations = (q) => apiGet('/api/locations/search', { q });
+const fetchWeather = (lat, lon) => apiGet('/api/weather', { lat, lon });
+const fetchFlood = (lat, lon) => apiGet('/api/flood', { lat, lon });
+const fetchAirQuality = (lat, lon) => apiGet('/api/air-quality', { lat, lon });
+const fetchEarthquakes = (lat, lon) => apiGet('/api/earthquakes', { lat, lon });

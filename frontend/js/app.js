@@ -6,10 +6,141 @@ const selectedEl = document.getElementById('selected');
 const selectedName = document.getElementById('selected-name');
 const selectedCoords = document.getElementById('selected-coords');
 
+const NA = 'Not available';
+
+// ---------- small helpers (all text goes in with textContent, never innerHTML) ----------
+function add(parent, tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  parent.appendChild(e);
+  return e;
+}
+const num = (v, unit, digits = 1) =>
+  typeof v === 'number' ? `${Number.isInteger(v) ? v : v.toFixed(digits)}${unit}` : NA;
+
 function setStatus(message) {
-  statusEl.textContent = message; // textContent is safe: it never runs HTML
+  statusEl.textContent = message;
+}
+function body(id) {
+  const node = document.getElementById(id);
+  node.replaceChildren();
+  return node;
+}
+function loading(id) {
+  add(body(id), 'p', 'Loading…', 'muted');
+}
+function unavailable(id, reason) {
+  add(body(id), 'p', reason || 'Currently unavailable.', 'muted');
 }
 
+// ---------- renderers ----------
+function renderWeather(data) {
+  const el = body('body-weather');
+  const c = data.current;
+  add(el, 'p', num(c.temperature_c, ' °C'), 'big');
+  add(el, 'p', `Humidity: ${num(c.humidity_percent, '%', 0)}`);
+  add(el, 'p', `Wind: ${num(c.wind_kmh, ' km/h')}`);
+  add(el, 'p', `Rain now: ${num(c.precipitation_mm, ' mm')}`);
+  add(el, 'p', `Source: ${data.source}`, 'note');
+}
+
+function renderDaily(data) {
+  const el = body('body-daily');
+  data.daily.forEach((d) => {
+    const cell = add(el, 'div', undefined, 'cell');
+    const label = new Date(`${d.date}T00:00:00`).toLocaleDateString('en-IN', {
+      weekday: 'short', day: 'numeric', month: 'short',
+    });
+    add(cell, 'strong', label);
+    add(cell, 'span', `${num(d.temp_max_c, '°', 0)} / ${num(d.temp_min_c, '°', 0)}`);
+    add(cell, 'div', `${num(d.precipitation_mm, ' mm')} rain`);
+  });
+}
+
+function renderFlood(data) {
+  const el = body('body-flood');
+  if (data.signal === 'flow_detected' && data.peak) {
+    add(el, 'p', num(data.peak.value_m3s, ' m³/s', 2), 'big');
+    add(el, 'p', `Highest forecast flow, on ${data.peak.date}`);
+  } else if (data.signal === 'no_flow_detected') {
+    add(el, 'p', 'No flow detected', 'big');
+    add(el, 'p', 'The model found no river flow near this point.');
+  } else {
+    add(el, 'p', NA, 'big');
+  }
+  add(el, 'p', data.note, 'note');
+}
+
+function renderAir(data) {
+  const el = body('body-air');
+  const c = data.current;
+  add(el, 'p', typeof c.us_aqi === 'number' ? `AQI ${c.us_aqi}` : NA, 'big');
+  add(el, 'p', c.us_aqi_category || NA);
+  add(el, 'p', `PM2.5: ${num(c.pm2_5_ugm3, ' µg/m³')} · PM10: ${num(c.pm10_ugm3, ' µg/m³')}`);
+  add(el, 'p', `${data.note} Source: ${data.source}.`, 'note');
+}
+
+function renderQuakes(data) {
+  const el = body('body-quakes');
+  if (data.count === 0) {
+    add(el, 'p', 'No earthquakes of magnitude 2.5 or more within 500 km in the last 30 days.');
+  } else {
+    const list = add(el, 'ul');
+    data.events.forEach((q) => {
+      const item = add(list, 'li');
+      const when = q.time ? new Date(q.time).toLocaleDateString('en-IN') : NA;
+      const text = `M${typeof q.magnitude === 'number' ? q.magnitude : '?'} · ${q.place || 'Unknown place'} · ${when} `;
+      item.appendChild(document.createTextNode(text));
+      if (typeof q.url === 'string' && q.url.startsWith('https://earthquake.usgs.gov/')) {
+        const a = add(item, 'a', 'details');
+        a.href = q.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+    });
+  }
+  add(el, 'p', data.note, 'note');
+}
+
+// ---------- loading a place ----------
+let requestId = 0;
+
+async function loadPlace(place) {
+  const myRequest = ++requestId; // lets us ignore answers for a place the user already left
+  const lat = place.latitude;
+  const lon = place.longitude;
+
+  ['body-weather', 'body-flood', 'body-air', 'body-daily', 'body-quakes'].forEach(loading);
+
+  const [weather, flood, air, quakes] = await Promise.allSettled([
+    fetchWeather(lat, lon),
+    fetchFlood(lat, lon),
+    fetchAirQuality(lat, lon),
+    fetchEarthquakes(lat, lon),
+  ]);
+  if (myRequest !== requestId) return;
+
+  if (weather.status === 'fulfilled') {
+    renderWeather(weather.value);
+    renderDaily(weather.value);
+  } else {
+    unavailable('body-weather', weather.reason.message);
+    unavailable('body-daily', weather.reason.message);
+  }
+  flood.status === 'fulfilled' ? renderFlood(flood.value) : unavailable('body-flood', flood.reason.message);
+  air.status === 'fulfilled' ? renderAir(air.value) : unavailable('body-air', air.reason.message);
+  quakes.status === 'fulfilled' ? renderQuakes(quakes.value) : unavailable('body-quakes', quakes.reason.message);
+}
+
+function selectPlace(place) {
+  selectedName.textContent = [place.name, place.district, place.state].filter(Boolean).join(', ');
+  selectedCoords.textContent = `Latitude ${place.latitude}, longitude ${place.longitude}`;
+  selectedEl.hidden = false;
+  loadPlace(place);
+}
+
+// ---------- search ----------
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const q = input.value.trim();
@@ -21,6 +152,7 @@ form.addEventListener('submit', async (event) => {
   setStatus('Searching…');
   resultsEl.replaceChildren();
   selectedEl.hidden = true;
+  requestId++; // cancels any data still loading for the previous place
 
   try {
     const data = await searchLocations(q);
@@ -42,10 +174,3 @@ form.addEventListener('submit', async (event) => {
     setStatus(err.message);
   }
 });
-
-function selectPlace(place) {
-  selectedName.textContent = [place.name, place.state].filter(Boolean).join(', ');
-  selectedCoords.textContent = `Latitude ${place.latitude}, longitude ${place.longitude}`;
-  selectedEl.hidden = false;
-  // Next part: load weather, flood, air quality and earthquakes for this place
-}
