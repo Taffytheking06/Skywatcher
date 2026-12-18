@@ -1,5 +1,4 @@
 const express = require('express');
-const pool = require('./config/db');
 const locationRoutes = require('./routes/locationRoutes');
 const weatherRoutes = require('./routes/weatherRoutes');
 const floodRoutes = require('./routes/floodRoutes');
@@ -55,18 +54,6 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Database check: reads the sample locations
-app.get('/api/db-check', async (req, res) => {
-  try {
-    const result = await pool.query(
-      'SELECT city_or_village, state FROM Locations ORDER BY location_id'
-    );
-    res.json({ status: 'ok', count: result.rowCount, locations: result.rows });
-  } catch (err) {
-    console.error('DB error:', err.message); // details stay in the terminal
-    res.status(500).json({ status: 'error', error: 'Database connection failed' });
-  }
-});
 
 app.use('/api/locations', locationRoutes);
 app.use('/api/weather', weatherRoutes);
