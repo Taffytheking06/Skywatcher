@@ -7,6 +7,7 @@ const earthquakeRoutes = require('./routes/earthquakeRoutes');
 const path = require('path');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
+const authRoutes = require('./routes/authRoutes');
 const app = express();
 
 // Don't tell attackers which framework we use
@@ -60,6 +61,7 @@ app.use('/api/weather', weatherRoutes);
 app.use('/api/flood', floodRoutes);
 app.use('/api/air-quality', airQualityRoutes);
 app.use('/api/earthquakes', earthquakeRoutes);
+app.use('/api/auth', authRoutes);
 // Any other URL: return a clean JSON 404
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
