@@ -8,6 +8,7 @@ const path = require('path');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 const authRoutes = require('./routes/authRoutes');
+const cookieParser = require('cookie-parser');
 const app = express();
 
 // Don't tell attackers which framework we use
@@ -29,6 +30,7 @@ app.use(
 
 // Reject oversized request bodies
 app.use(express.json({ limit: '10kb' }));
+app.use(cookieParser());
 
 // Serve the frontend files
 app.use(express.static(path.join(__dirname, '../../frontend')));
