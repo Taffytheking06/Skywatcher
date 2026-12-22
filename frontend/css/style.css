@@ -84,3 +84,22 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .toggles label { cursor: pointer; }
 .toggles input { margin-right: 6px; }
 #map { height: 380px; border-radius: 10px; z-index: 0; }
+
+.topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.auth-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+dialog {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  width: min(92vw, 400px);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.55); }
+dialog h2 { margin: 0 0 8px; }
+dialog form { display: flex; flex-direction: column; gap: 12px; }
+dialog form[hidden] { display: none; }
+dialog label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+.auth-error { color: #e5566a; min-height: 1.4em; margin: 0 0 8px; }
+.auth-switch { display: flex; justify-content: space-between; gap: 8px; margin: 14px 0 0; }

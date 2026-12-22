@@ -12,10 +12,12 @@
 
 <body>
     <header class="topbar">
-        <h1>SkyWatcher</h1>
-        <p>Weather, flood, air quality and earthquake information for India</p>
+        <div>
+            <h1>SkyWatcher</h1>
+            <p>Weather, flood, air quality and earthquake information for India</p>
+        </div>
+        <div id="auth-bar" class="auth-bar"></div>
     </header>
-
     <main>
         <form id="search-form" class="search" autocomplete="off">
             <label for="q" class="sr-only">Search for a place</label>
@@ -71,10 +73,46 @@
             </div>
         </section>
     </main>
+    <dialog id="auth-dialog" aria-labelledby="auth-title">
+        <h2 id="auth-title">Log in</h2>
+        <p id="auth-error" class="auth-error" role="alert"></p>
 
+        <form id="login-form">
+            <label>Email
+                <input name="email" type="email" autocomplete="email" maxlength="254" required>
+            </label>
+            <label>Password
+                <input name="password" type="password" autocomplete="current-password" maxlength="128" required>
+            </label>
+            <button type="submit">Log in</button>
+        </form>
+
+        <form id="register-form" hidden>
+            <label>Full name
+                <input name="full_name" type="text" autocomplete="name" maxlength="100" required>
+            </label>
+            <label>Email
+                <input name="email" type="email" autocomplete="email" maxlength="254" required>
+            </label>
+            <label>Phone (optional)
+                <input name="phone" type="tel" autocomplete="tel" maxlength="16" pattern="\+?[0-9]{10,15}">
+            </label>
+            <label>Password (8 to 128 characters)
+                <input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128"
+                    required>
+            </label>
+            <button type="submit">Create account</button>
+        </form>
+
+        <p class="auth-switch">
+            <button type="button" id="auth-switch"></button>
+            <button type="button" id="auth-close">Close</button>
+        </p>
+    </dialog>
     <script src="/vendor/leaflet/leaflet.js"></script>
     <script src="js/api.js"></script>
     <script src="js/map.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/app.js"></script>
 </body>
 
